@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Interview Practice Tool</title>
+  <style>
+    :root{
+      --bg:#050816;
+      --glass:rgba(255,255,255,.08);
+      --border:rgba(255,255,255,.14);
+      --text:#eef2ff;
+      --muted:#a5b4fc;
+      --cyan:#22d3ee;
+      --purple:#8b5cf6;
+      --green:#22c55e;
+      --red:#ef4444;
+      --orange:#f97316;
+      --dark:#111827;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+    body{
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 10% 10%,rgba(139,92,246,.45),transparent 30%),
+        radial-gradient(circle at 90% 20%,rgba(34,211,238,.28),transparent 30%),
+        radial-gradient(circle at 50% 100%,rgba(34,197,94,.16),transparent 30%),
+        var(--bg);
+    }
+    body:before{
+      content:"";
+      position:fixed;inset:0;z-index:-1;
+      background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+      background-size:42px 42px;
+      mask-image:linear-gradient(to bottom,black,transparent);
+    }
+    .hidden{display:none!important}
+    .auth-page{
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      padding:20px;
+    }
+    .auth-card{
+      width:100%;
+      max-width:460px;
+      padding:28px;
+      border:1px solid var(--border);
+      background:var(--glass);
+      backdrop-filter:blur(20px);
+      border-radius:26px;
+      box-shadow:0 25px 80px rgba(0,0,0,.35);
+    }
+    .auth-card h1{
+      font-size:34px;
+      line-height:1.1;
+      background:linear-gradient(90deg,#fff,#67e8f9,#c4b5fd);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:10px;
+    }
+    .auth-card p{color:#c7d2fe;line-height:1.6;margin-bottom:20px}
+    .tabs{display:flex;gap:10px;margin:16px 0}
+    .tab-btn{flex:1;background:rgba(15,23,42,.7);border:1px solid var(--border)}
+    .tab-btn.active{background:linear-gradient(135deg,var(--cyan),var(--purple))}
+    input,select,textarea{
+      width:100%;
+      padding:13px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.15);
+      background:rgba(15,23,42,.82);
+      color:var(--text);
+      outline:none;
+      margin-bottom:12px;
+      font-size:14px;
+    }
+    textarea{min-height:105px;resize:vertical;line-height:1.55}
+    label{display:block;color:#c7d2fe;font-size:13px;margin-bottom:7px}
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      padding:12px 15px;
+      background:linear-gradient(135deg,var(--purple),#2563eb);
+      color:white;
+      font-weight:800;
+      transition:.22s;
+    }
+    button:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(139,92,246,.25)}
+    .btn-full{width:100%}
+    .btn-cyan{background:linear-gradient(135deg,#06b6d4,#2563eb)}
+    .btn-green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+    .btn-red{background:linear-gradient(135deg,#ef4444,#b91c1c)}
+    .btn-orange{background:linear-gradient(135deg,#fb923c,#ea580c)}
+    .btn-dark{background:linear-gradient(135deg,#334155,#111827)}
+    .msg{margin-top:12px;color:#fecaca;line-height:1.5;font-size:14px}
+    header{
+      max-width:1250px;
+      margin:auto;
+      padding:28px 18px 10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+    }
+    .brand h1{
+      font-size:clamp(28px,5vw,48px);
+      background:linear-gradient(90deg,#fff,#67e8f9,#c4b5fd);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    .brand p{color:#c7d2fe;margin-top:7px}
+    .user-box{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--border);
+      padding:10px 12px;
+      border-radius:18px;
+      backdrop-filter:blur(16px);
+    }
+    .app{
+      width:94%;
+      max-width:1250px;
+      margin:18px auto 40px;
+      display:grid;
+      grid-template-columns:320px 1fr;
+      gap:20px;
+    }
+    .card{
+      background:var(--glass);
+      border:1px solid var(--border);
+      border-radius:24px;
+      padding:20px;
+      backdrop-filter:blur(20px);
+      box-shadow:0 20px 60px rgba(0,0,0,.22);
+      margin-bottom:18px;
+    }
+    h2{font-size:20px;margin-bottom:14px}
+    .category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .cat-btn{background:rgba(15,23,42,.8);border:1px solid var(--border)}
+    .cat-btn.active{background:linear-gradient(135deg,var(--cyan),var(--purple))}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .stat{
+      background:rgba(15,23,42,.65);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:16px;
+      padding:13px;
+      text-align:center;
+    }
+    .stat strong{display:block;font-size:25px;color:#67e8f9}
+    .stat span{font-size:12px;color:#c7d2fe}
+    .progress-track{height:12px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin-top:15px}
+    .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--green))}
+    .top-row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+    .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+    .badge{font-size:12px;font-weight:800;padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid var(--border)}
+    .timer{font-size:28px;font-weight:900;background:rgba(15,23,42,.75);border:1px solid var(--border);padding:12px 18px;border-radius:18px;color:#67e8f9;min-width:95px;text-align:center}
+    .question-box{
+      margin-top:18px;
+      padding:24px;
+      border-radius:22px;
+      border:1px solid rgba(255,255,255,.14);
+      border-left:5px solid var(--cyan);
+      background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(34,211,238,.1)),rgba(15,23,42,.75);
+      min-height:145px;
+      font-size:22px;
+      line-height:1.55;
+    }
+    .answer-box,.hint-box,.score-box{
+      display:none;
+      margin-top:14px;
+      border-radius:18px;
+      padding:18px;
+      line-height:1.7;
+      background:rgba(15,23,42,.72);
+      border:1px solid rgba(255,255,255,.13);
+    }
+    .answer-box{border-left:5px solid var(--green)}
+    .hint-box{border-left:5px solid var(--orange)}
+    .score-box{border-left:5px solid var(--cyan)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .status{margin-top:12px;color:#c7d2fe;font-size:14px;line-height:1.5}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .list{max-height:360px;overflow:auto;padding-right:5px}
+    .item{
+      padding:13px;
+      background:rgba(15,23,42,.68);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:16px;
+      margin-bottom:10px;
+      cursor:pointer;
+      transition:.2s;
+    }
+    .item:hover{border-color:var(--cyan);transform:translateY(-2px)}
+    .item strong{display:block;line-height:1.45;margin-bottom:7px}
+    .item small{color:#c7d2fe}
+    .empty{text-align:center;color:#c7d2fe;background:rgba(15,23,42,.55);border-radius:16px;padding:18px}
+    .admin-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .admin-form textarea,.admin-form .full{grid-column:1/-1}
+    footer{text-align:center;color:#c7d2fe;padding:25px}
+    @media(max-width:900px){
+      .app{grid-template-columns:1fr}
+      .two-col{grid-template-columns:1fr}
+      .question-box{font-size:18px}
+      .admin-form{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<section id="authPage" class="auth-page">
+  <div class="auth-card">
+    <h1>AI Interview Practice Tool</h1>
+    <p>Full-stack version with backend login, SQLite database, saved progress, smart answer checking, notes, bookmarks, and admin question management.</p>
+
+    <div class="tabs">
+      <button id="loginTab" class="tab-btn active" onclick="setAuthMode('login')">Login</button>
+      <button id="registerTab" class="tab-btn" onclick="setAuthMode('register')">Register</button>
+    </div>
+
+    <div id="registerFields" class="hidden">
+      <label>Name</label>
+      <input id="nameInput" placeholder="Enter your name" />
+    </div>
+
+    <label>Email</label>
+    <input id="emailInput" placeholder="student@example.com" />
+
+    <label>Password</label>
+    <input id="passwordInput" type="password" placeholder="Enter password" />
+
+    <button class="btn-full btn-cyan" onclick="submitAuth()" id="authSubmit">Login</button>
+
+    <p class="status">Admin demo: <b>admin@example.com</b> / <b>admin123</b></p>
+    <p id="authMessage" class="msg"></p>
+  </div>
+</section>
+
+<section id="appPage" class="hidden">
+  <header>
+    <div class="brand">
+      <h1>AI Interview Practice Tool</h1>
+      <p>Backend + Database + Student Progress + Admin Question Bank</p>
+    </div>
+    <div class="user-box">
+      <span id="userInfo">User</span>
+      <button class="btn-red" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="app">
+    <aside>
+      <div class="card">
+        <h2>Subjects</h2>
+        <div class="category-grid" id="categoryButtons"></div>
+      </div>
+
+      <div class="card">
+        <h2>Filters</h2>
+        <label>Difficulty</label>
+        <select id="difficultyFilter" onchange="loadAll()">
+          <option value="All">All Difficulty</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+
+        <label>Search</label>
+        <input id="searchInput" oninput="debouncedLoad()" placeholder="Search pointer, JVM, DBMS..." />
+
+        <button class="btn-dark btn-full" onclick="clearFilters()">Clear Filters</button>
+      </div>
+
+      <div class="card">
+        <h2>Progress</h2>
+        <div class="stats">
+          <div class="stat"><strong id="totalCount">0</strong><span>Total</span></div>
+          <div class="stat"><strong id="shownCount">0</strong><span>Shown</span></div>
+          <div class="stat"><strong id="knownCount">0</strong><span>Known</span></div>
+          <div class="stat"><strong id="bookmarkCount">0</strong><span>Saved</span></div>
+          <div class="stat"><strong id="avgScore">0%</strong><span>Avg Score</span></div>
+          <div class="stat"><strong id="dbStatus">DB</strong><span>Backend</span></div>
+        </div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <p class="status" id="progressText">Progress saved in backend database.</p>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <div class="top-row">
+          <div>
+            <h2 id="mainTitle">Smart Interview Practice</h2>
+            <div class="badges">
+              <span class="badge" id="categoryBadge">Subject: All</span>
+              <span class="badge" id="difficultyBadge">Level: All</span>
+              <span class="badge">Server Database</span>
+            </div>
+          </div>
+          <div class="timer" id="timerText">60s</div>
+        </div>
+
+        <div class="question-box" id="questionText">Click on “Next Question” to start practice.</div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="answer-box" id="answerBox"></div>
+
+        <div class="controls">
+          <button onclick="nextQuestion()">Next Question</button>
+          <button class="btn-cyan" onclick="showHint()">AI Hint</button>
+          <button class="btn-green" onclick="showAnswer()">Show Answer</button>
+          <button class="btn-orange" onclick="toggleKnown()">Mark Known</button>
+          <button class="btn-dark" onclick="toggleBookmark()">Bookmark</button>
+          <button class="btn-cyan" onclick="speakQuestion()">Read Question</button>
+        </div>
+
+        <p class="status" id="statusText">No question selected.</p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Your Answer</h2>
+          <textarea id="userAnswer" placeholder="Type your answer here..."></textarea>
+          <button class="btn-cyan btn-full" onclick="checkAnswer()">Smart Check Answer</button>
+          <div class="score-box" id="scoreBox"></div>
+        </div>
+
+        <div class="card">
+          <h2>Question Notes</h2>
+          <textarea id="notesBox" placeholder="Write notes for this question..."></textarea>
+          <button class="btn-green btn-full" onclick="saveNote()">Save Note to Backend</button>
+          <p class="status" id="noteStatus">Notes are stored in SQLite database.</p>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="card hidden">
+        <h2>Admin: Add New Question</h2>
+        <div class="admin-form">
+          <select id="adminCategory">
+            <option>C</option><option>CPP</option><option>Java</option><option>DBMS</option>
+            <option>OS</option><option>DSA</option><option>Networking</option><option>Web</option>
+          </select>
+          <select id="adminDifficulty">
+            <option>Easy</option><option>Medium</option><option>Hard</option>
+          </select>
+          <textarea id="adminQuestion" placeholder="Question"></textarea>
+          <textarea id="adminAnswer" placeholder="Answer"></textarea>
+          <input class="full" id="adminKeywords" placeholder="keywords comma separated e.g. JVM, bytecode, Java" />
+          <input class="full" id="adminHint" placeholder="Hint" />
+          <button class="btn-green full" onclick="addQuestion()">Add Question</button>
+        </div>
+        <p class="status" id="adminMsg"></p>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h2>Question Bank</h2>
+          <div class="list" id="questionList"></div>
+        </div>
+
+        <div class="card">
+          <h2>Bookmarked Questions</h2>
+          <div class="list" id="bookmarkList"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>AI Interview Practice Tool | Full-stack BCA Final Year Project</footer>
+</section>
+
+<script>
+  let authMode = "login";
+  let user = null;
+  let selectedCategory = "All";
+  let categories = ["All"];
+  let questions = [];
+  let currentQuestion = null;
+  let timer = null;
+  let timeLeft = 60;
+  let searchTimer = null;
+
+  const categoryNames = {
+    All:"All", C:"C", CPP:"C++", Java:"Java", DBMS:"DBMS", OS:"OS",
+    DSA:"DSA", Networking:"Networking", Web:"Web Dev"
+  };
+
+  async function api(url, options = {}) {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      ...options
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      if (res.status === 401) showAuth();
+      throw new Error(data.message || "Request failed");
+    }
+
+    return data;
+  }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.getElementById("loginTab").classList.toggle("active", mode === "login");
+    document.getElementById("registerTab").classList.toggle("active", mode === "register");
+    document.getElementById("registerFields").classList.toggle("hidden", mode === "login");
+    document.getElementById("authSubmit").innerText = mode === "login" ? "Login" : "Create Account";
+    document.getElementById("authMessage").innerText = "";
+  }
+
+  async function submitAuth() {
+    try {
+      const payload = {
+        email: document.getElementById("emailInput").value.trim(),
+        password: document.getElementById("passwordInput").value
+      };
+
+      if (authMode === "register") {
+        payload.name = document.getElementById("nameInput").value.trim();
+      }
+
+      const endpoint = authMode === "login" ? "/api/login" : "/api/register";
+      const data = await api(endpoint, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+      user = data.user;
+      await startApp();
+    } catch (err) {
+      document.getElementById("authMessage").innerText = err.message;
+    }
+  }
+
+  function showAuth() {
+    document.getElementById("authPage").classList.remove("hidden");
+    document.getElementById("appPage").classList.add("hidden");
+  }
+
+  function showApp() {
+    document.getElementById("authPage").classList.add("hidden");
+    document.getElementById("appPage").classList.remove("hidden");
+  }
+
+  async function logout() {
+    await api("/api/logout", { method: "POST" });
+    user = null;
+    showAuth();
+  }
+
+  async function startApp() {
+    showApp();
+    document.getElementById("userInfo").innerText = `${user.name} (${user.role})`;
+    document.getElementById("adminPanel").classList.toggle("hidden", user.role !== "admin");
+    await loadCategories();
+    await loadAll();
+  }
+
+  async function loadCategories() {
+    const data = await api("/api/categories");
+    categories = data.categories;
+    renderCategories();
+  }
+
+  function renderCategories() {
+    const box = document.getElementById("categoryButtons");
+    box.innerHTML = "";
+    categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.className = "cat-btn";
+      if (cat === selectedCategory) btn.classList.add("active");
+      btn.innerText = categoryNames[cat] || cat;
+      btn.onclick = async () => {
+        selectedCategory = cat;
+        renderCategories();
+        await loadAll();
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  function filterQuery() {
+    const difficulty = document.getElementById("difficultyFilter").value;
+    const search = document.getElementById("searchInput").value.trim();
+
+    const params = new URLSearchParams();
+    params.set("category", selectedCategory);
+    params.set("difficulty", difficulty);
+    if (search) params.set("search", search);
+    return params.toString();
+  }
+
+  async function loadAll() {
+    document.getElementById("categoryBadge").innerText = "Subject: " + (categoryNames[selectedCategory] || selectedCategory);
+    document.getElementById("difficultyBadge").innerText = "Level: " + document.getElementById("difficultyFilter").value;
+
+    await Promise.all([loadQuestions(), loadStats()]);
+  }
+
+  function debouncedLoad() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadAll, 350);
+  }
+
+  async function loadQuestions() {
+    const data = await api("/api/questions?" + filterQuery());
+    questions = data.questions;
+    renderQuestionList();
+    renderBookmarks();
+  }
+
+  async function loadStats() {
+    const s = await api("/api/stats?" + filterQuery());
+    document.getElementById("totalCount").innerText = s.total;
+    document.getElementById("shownCount").innerText = s.shown;
+    document.getElementById("knownCount").innerText = s.known;
+    document.getElementById("bookmarkCount").innerText = s.bookmarked;
+    document.getElementById("avgScore").innerText = s.avgScore + "%";
+
+    const percent = s.total ? Math.round((s.shown / s.total) * 100) : 0;
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressText").innerText = percent + "% completed in selected filter.";
+  }
+
+  function clearFilters() {
+    selectedCategory = "All";
+    document.getElementById("difficultyFilter").value = "All";
+    document.getElementById("searchInput").value = "";
+    renderCategories();
+    loadAll();
+  }
+
+  async function nextQuestion() {
+    try {
+      const data = await api("/api/practice/next?" + filterQuery());
+      currentQuestion = data.question;
+      showCurrentQuestion();
+
+      if (data.cycleRestarted) {
+        document.getElementById("statusText").innerText = "All questions completed once. Cycle restarted.";
+      }
+
+      await loadAll();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function showCurrentQuestion() {
+    if (!currentQuestion) return;
+
+    document.getElementById("mainTitle").innerText = (categoryNames[currentQuestion.category] || currentQuestion.category) + " Interview Question";
+    document.getElementById("questionText").innerText = currentQuestion.question;
+    document.getElementById("answerBox").innerText = currentQuestion.answer;
+    document.getElementById("answerBox").style.display = "none";
+    document.getElementById("hintBox").style.display = "none";
+    document.getElementById("scoreBox").style.display = "none";
+    document.getElementById("userAnswer").value = "";
+    document.getElementById("notesBox").value = currentQuestion.note || "";
+
+    document.getElementById("categoryBadge").innerText = "Subject: " + (categoryNames[currentQuestion.category] || currentQuestion.category);
+    document.getElementById("difficultyBadge").innerText = "Level: " + currentQuestion.difficulty;
+
+    updateStatus();
+    startTimer();
+  }
+
+  function updateStatus() {
+    if (!currentQuestion) return;
+    const known = currentQuestion.known ? "Known" : "Not Known";
+    const saved = currentQuestion.bookmarked ? "Bookmarked" : "Not Bookmarked";
+    const score = currentQuestion.score !== null && currentQuestion.score !== undefined ? ` | Score: ${currentQuestion.score}%` : "";
+    document.getElementById("statusText").innerText = `${known} | ${saved}${score}`;
+  }
+
+  function showAnswer() {
+    if (!currentQuestion) return alert("Start a question first.");
+    document.getElementById("answerBox").style.display = "block";
+  }
+
+  function showHint() {
+    if (!currentQuestion) return alert("Start a question first.");
+    const text = currentQuestion.hint || "Focus on important keywords and explain with one example.";
+    document.getElementById("hintBox").innerText = "AI Hint: " + text;
+    document.getElementById("hintBox").style.display = "block";
+  }
+
+  async function toggleKnown() {
+    if (!currentQuestion) return alert("Start a question first.");
+    const newValue = currentQuestion.known ? 0 : 1;
+    const data = await api(`/api/progress/${currentQuestion.id}`, {
+      method: "POST",
+      body: JSON.stringify({ known: newValue, bookmarked: currentQuestion.bookmarked ? 1 : 0, note: document.getElementById("notesBox").value })
+    });
+    currentQuestion.known = data.progress.known;
+    updateStatus();
+    await loadAll();
+  }
+
+  async function toggleBookmark() {
+    if (!currentQuestion) return alert("Start a question first.");
+    const newValue = currentQuestion.bookmarked ? 0 : 1;
+    const data = await api(`/api/progress/${currentQuestion.id}`, {
+      method: "POST",
+      body: JSON.stringify({ bookmarked: newValue, known: currentQuestion.known ? 1 : 0, note: document.getElementById("notesBox").value })
+    });
+    currentQuestion.bookmarked = data.progress.bookmarked;
+    updateStatus();
+    await loadAll();
+  }
+
+  async function saveNote() {
+    if (!currentQuestion) return alert("Start a question first.");
+    const note = document.getElementById("notesBox").value;
+    await api(`/api/progress/${currentQuestion.id}`, {
+      method: "POST",
+      body: JSON.stringify({
+        note,
+        known: currentQuestion.known ? 1 : 0,
+        bookmarked: currentQuestion.bookmarked ? 1 : 0,
+        score: currentQuestion.score
+      })
+    });
+    document.getElementById("noteStatus").innerText = "Note saved in backend database.";
+    setTimeout(() => document.getElementById("noteStatus").innerText = "Notes are stored in SQLite database.", 1800);
+    await loadAll();
+  }
+
+  async function checkAnswer() {
+    if (!currentQuestion) return alert("Start a question first.");
+
+    const answer = document.getElementById("userAnswer").value.trim();
+    if (answer.length < 5) return alert("Type your answer first.");
+
+    const result = await api(`/api/questions/${currentQuestion.id}/check`, {
+      method: "POST",
+      body: JSON.stringify({ answer })
+    });
+
+    currentQuestion.score = result.score;
+
+    document.getElementById("scoreBox").innerHTML = `
+      <b>Smart Score: ${result.score}%</b><br>
+      ${result.feedback}<br><br>
+      <b>Matched Keywords:</b> ${result.matched.length ? result.matched.join(", ") : "No important keyword matched"}<br>
+      <b>Expected Keywords:</b> ${result.expectedKeywords.join(", ")}
+    `;
+    document.getElementById("scoreBox").style.display = "block";
+    updateStatus();
+    await loadAll();
+  }
+
+  function startTimer() {
+    clearInterval(timer);
+    timeLeft = 60;
+    document.getElementById("timerText").innerText = timeLeft + "s";
+
+    timer = setInterval(() => {
+      timeLeft--;
+      document.getElementById("timerText").innerText = timeLeft + "s";
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        document.getElementById("timerText").innerText = "Time!";
+        showHint();
+      }
+    }, 1000);
+  }
+
+  function speakQuestion() {
+    if (!currentQuestion) return alert("Start a question first.");
+    speechSynthesis.cancel();
+    const speech = new SpeechSynthesisUtterance(currentQuestion.question);
+    speech.rate = 0.9;
+    speechSynthesis.speak(speech);
+  }
+
+  function openQuestion(id) {
+    currentQuestion = questions.find(q => q.id === id);
+    if (!currentQuestion) return;
+    showCurrentQuestion();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderQuestionList() {
+    const list = document.getElementById("questionList");
+    list.innerHTML = "";
+
+    if (!questions.length) {
+      list.innerHTML = "<div class='empty'>No questions found.</div>";
+      return;
+    }
+
+    questions.forEach(q => {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.onclick = () => openQuestion(q.id);
+
+      const shown = q.shown ? "Shown" : "New";
+      const known = q.known ? " | Known" : "";
+      const saved = q.bookmarked ? " | Saved" : "";
+      const score = q.score !== null && q.score !== undefined ? " | Score " + q.score + "%" : "";
+
+      item.innerHTML = `<strong>${q.question}</strong><small>${categoryNames[q.category] || q.category} | ${q.difficulty} | ${shown}${known}${saved}${score}</small>`;
+      list.appendChild(item);
+    });
+  }
+
+  function renderBookmarks() {
+    const list = document.getElementById("bookmarkList");
+    const saved = questions.filter(q => q.bookmarked);
+    list.innerHTML = "";
+
+    if (!saved.length) {
+      list.innerHTML = "<div class='empty'>No bookmarked questions in selected filter.</div>";
+      return;
+    }
+
+    saved.forEach(q => {
+      const item = document.createElement("div");
+      item.className = "item";
+      item.onclick = () => openQuestion(q.id);
+      item.innerHTML = `<strong>${q.question}</strong><small>${categoryNames[q.category] || q.category} | ${q.difficulty}</small>`;
+      list.appendChild(item);
+    });
+  }
+
+  async function addQuestion() {
+    try {
+      const payload = {
+        category: document.getElementById("adminCategory").value,
+        difficulty: document.getElementById("adminDifficulty").value,
+        question: document.getElementById("adminQuestion").value.trim(),
+        answer: document.getElementById("adminAnswer").value.trim(),
+        keywords: document.getElementById("adminKeywords").value.trim(),
+        hint: document.getElementById("adminHint").value.trim()
+      };
+
+      await api("/api/admin/questions", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+      document.getElementById("adminQuestion").value = "";
+      document.getElementById("adminAnswer").value = "";
+      document.getElementById("adminKeywords").value = "";
+      document.getElementById("adminHint").value = "";
+      document.getElementById("adminMsg").innerText = "Question added successfully.";
+      await loadCategories();
+      await loadAll();
+    } catch (err) {
+      document.getElementById("adminMsg").innerText = err.message;
+    }
+  }
+
+  async function init() {
+    try {
+      const data = await api("/api/me");
+      if (data.user) {
+        user = data.user;
+        await startApp();
+      } else {
+        showAuth();
+      }
+    } catch {
+      showAuth();
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
